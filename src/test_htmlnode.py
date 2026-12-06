@@ -1,5 +1,5 @@
 import unittest
-from htmlnode import HTMLNode
+from htmlnode import HTMLNode, LeafNode
 
 
 class TestHTMLNode(unittest.TestCase):
@@ -29,8 +29,15 @@ class TestHTMLNode(unittest.TestCase):
 )
         
 
-        print(node)
-        print(node2)
-        print(node3)
+        #print(node)
+        #print(node2)
+        #print(node3)
+    def test_leaf_to_html_p(self):
+        node = LeafNode("p", "Hello, world!")
+        node1 = LeafNode("p", "Hello, world!", {"href": "https://www.google.com"})
+        self.assertEqual(node.to_html(), "<p>Hello, world!</p>")
+        self.assertEqual(node1.to_html(), '<p href="https://www.google.com">Hello, world!</p>')
+        print(node1.to_html())
+
 if __name__ == "__main__":
     unittest.main()
