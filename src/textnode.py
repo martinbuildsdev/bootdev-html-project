@@ -2,6 +2,14 @@ from enum import Enum
 import re
 from htmlnode import HTMLNode, LeafNode, ParentNode
 
+class BlockType(Enum):
+     PARAGRAPH = "paragraph"
+     HEADING = "heading"
+     CODE = "code"
+     QUOTE = "quote"
+     UNORDERED_LIST = "unordered_list"
+     ORDERED_LIST = "ordered_list"
+
 class TextType(Enum):
     TEXT = "text"
     BOLD = "bold"
@@ -136,3 +144,128 @@ def text_to_textnodes(text):
      image = split_nodes_image(code)
      link = split_nodes_link(image)
      return link
+
+def markdown_to_blocks(markdown):
+    new_blocks = []
+    result = ""
+    blocks = re.split(r"\n[ \t]*\n", markdown)
+    for block in blocks:
+        block = block.strip()
+        if block:
+            if "\n" in block:
+                news = block.split("\n")
+                lines = [new.strip() for new in news]
+                result = "\n".join(lines)
+                new_blocks.append(result)
+            else:
+                new_blocks.append(block)
+
+    return new_blocks
+
+def block_to_block_type(blocks):
+        lines = blocks.split("\n")
+        
+        if re.match(r"^#{1,6} .+", blocks):
+            return BlockType.HEADING
+        if blocks.startswith("```\n") and blocks.endswith("```"):
+            return BlockType.CODE
+        
+        if all(line.startswith(">") for line in lines):
+             return BlockType.QUOTE
+        if all(line.startswith("- ") for line in lines):
+             return BlockType.UNORDERED_LIST
+        ordered = True
+        for i, line in enumerate(lines, start=1):
+            match = re.match(r"^(\d+)\. ", line)
+            if not match or int(match.group(1)) != i:
+                ordered = False
+                break
+
+        if ordered:
+            return BlockType.ORDERED_LIST
+        
+        
+        
+        return BlockType.PARAGRAPH
+def markdown_to_html_node(markdown):
+    blocks = markdown_to_blocks(markdown)
+    
+    html_nodes = []
+    for block in blocks:
+        print(block)
+        block_type = block_to_block_type(block)
+        #print(type)
+        if block_type == BlockType.PARAGRAPH:
+            nodes = text_to_textnodes(block)
+            children = []
+            for node in nodes:
+                children.append(text_node_to_html_node(node))
+
+            html_nodes.append(ParentNode("p", children))
+
+        if block_type == BlockType.ORDERED_LIST:
+            lines = block.split("\n")
+            list_items = []
+            for line in lines:
+                line = line[3:]
+                nodes = text_to_textnodes(line)
+                for node in nodes:
+                    first = text_node_to_html_node(node)
+                    list_items.append(ParentNode("li", [first]))
+            html_nodes.append(ParentNode("ol", list_items))
+
+        if block_type == BlockType.UNORDERED_LIST:
+            lines = block.split("\n")
+            list_items = []
+            for line in lines:
+                line = line[2:]
+                nodes = text_to_textnodes(line)
+                for node in nodes:
+                    first = text_node_to_html_node(node)
+                    list_items.append(ParentNode("li", [first]))
+            html_nodes.append(ParentNode("ul", list_items))
+
+        if block_type == BlockType.QUOTE:
+            lines = block.split("\n")
+            
+            list_items = []
+            for line in lines:
+                line = line[1:].lstrip()
+                nodes = text_to_textnodes(line)
+                for node in nodes:
+                    list_items.append(text_node_to_html_node(node))
+            html_nodes.append(ParentNode("blockquote", list_items))
+        if block_type == BlockType.HEADING:
+            counter = len(block) - len(block.lstrip("#"))
+            
+            lines = block.split("\n")
+            list_items = []
+            for line in lines:
+                line = line[counter:].lstrip()
+                nodes = text_to_textnodes(line)
+                for node in nodes:
+                        list_items.append(text_node_to_html_node(node))
+            html_nodes.append(ParentNode(f"h{counter}", list_items))
+        if block_type == BlockType.CODE:
+            code_text = block[4:-3]
+            
+            text_node = TextNode(code_text, TextType.TEXT)
+            list_items = []
+            
+            
+            list_items.append(ParentNode("code",[text_node_to_html_node(text_node)]))
+            html_nodes.append(ParentNode("pre", list_items))
+             
+             
+              
+    return ParentNode("div", html_nodes)
+               
+
+
+
+
+
+            
+     
+       
+        
