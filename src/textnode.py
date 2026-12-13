@@ -192,7 +192,7 @@ def markdown_to_html_node(markdown):
     
     html_nodes = []
     for block in blocks:
-        print(block)
+        
         block_type = block_to_block_type(block)
         #print(type)
         if block_type == BlockType.PARAGRAPH:
