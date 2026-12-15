@@ -2,6 +2,9 @@ from textnode import TextNode, TextType
 from markdown_to_html import generate_page, generate_pages_recursive
 import os
 import shutil
+import sys
+
+basepath = sys.argv[1] if len(sys.argv) > 1 else "/"
 
 def copy_files(source, destination):
         if os.path.exists(destination):
@@ -23,9 +26,10 @@ def main():
     node = TextNode("Hello world", TextType.TEXT)
     print(node)
     
+    
           
-    copy_files("static", "public")
-    generate_pages_recursive("content", "template.html", "public")
+    copy_files("static", "docs")
+    generate_pages_recursive("content", "template.html", "docs", basepath)
     #generate_page("content/index.md", "template.html", "public/index.html")
     #generate_page("content/blog/glorfindel/index.md", "template.html", "public/blog/glorfindel/index.html")
     #generate_page("content/blog/tom/index.md", "template.html", "public/blog/tom/index.html")
